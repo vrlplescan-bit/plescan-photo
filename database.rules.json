@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "likes": {
+      "$photoId": {
+        ".read": true,
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+    "recenzii": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".validate": "newData.hasChildren(['nume', 'comentariu', 'stele', 'timestamp']) && newData.child('nume').isString() && newData.child('nume').val().length > 0 && newData.child('nume').val().length <= 80 && newData.child('comentariu').isString() && newData.child('comentariu').val().length > 0 && newData.child('comentariu').val().length <= 1000 && newData.child('stele').isNumber() && newData.child('stele').val() >= 1 && newData.child('stele').val() <= 5 && newData.child('timestamp').isNumber()"
+      }
+    }
+  }
+}
