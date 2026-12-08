@@ -158,7 +158,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // ══ FIREBASE ══
+  // Reveal la scroll — înainte de Firebase, ca secțiunile să apară și dacă Firebase nu se încarcă
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.about-card, .about-text, .service-card, .review, .gear-item')
+    .forEach(el => {
+      el.classList.add('reveal');
+      observer.observe(el);
+    });
+
+  // ══ FIREBASE ══ (dacă SDK-ul lipsește — adblocker, rețea — restul site-ului merge mai departe)
+  if (typeof firebase === 'undefined') {
+    console.warn('Firebase nu s-a încărcat; like-urile și recenziile sunt dezactivate.');
+    const authBoxEl = document.getElementById('authBox');
+    if (authBoxEl) authBoxEl.style.display = 'none';
+    return;
+  }
+  try {
   const firebaseConfig = {
     apiKey: "AIzaSyA8j3q3Xt0Hju35ZetbKOExKuWFXSWqXnE",
     authDomain: "plescan-photo.firebaseapp.com",
@@ -377,18 +397,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-
-  // Reveal la scroll
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) e.target.classList.add('visible');
-    });
-  }, { threshold: 0.15 });
-
-  document.querySelectorAll('.about-card, .about-text, .service-card, .review, .gear-item')
-    .forEach(el => {
-      el.classList.add('reveal');
-      observer.observe(el);
-    });
+  } catch (err) {
+    console.error('Firebase a dat eroare:', err);
+  }
 
 });
