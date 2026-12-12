@@ -385,7 +385,7 @@ transform: scale(1.5);
 
 .session-group.hidden { display: none; }
 
-.session-group.is-collapsed .gallery .photo:nth-child(n + 4) {
+.session-group.is-collapsed .is-extra {
   display: none;
 }
 
@@ -1183,3 +1183,75 @@ transform: scale(1.5);
   /* Scroll hint */
   .scroll-hint { font-size: 0.75rem; }
 }
+
+/* ============ PACHETE & PRETURI ============ */
+.service-card { display: flex; flex-direction: column; }
+.service-card.featured { border-color: var(--biscuit); background: rgba(200, 162, 122, 0.08); }
+.service-card .price { font-family: 'Cormorant Garamond', serif; font-size: 2.4rem; color: var(--biscuit); margin: 0 0 10px; }
+.service-card .includes { list-style: none; padding: 0; margin: 18px 0 24px; color: var(--cream-soft); }
+.service-card .includes li { padding: 6px 0; border-bottom: 1px solid rgba(245, 235, 221, 0.12); }
+.service-card .includes li::before { content: '✓  '; color: var(--biscuit); }
+.service-card .card-btn { margin-top: auto; text-align: center; }
+.promo { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 40px;
+  padding: 26px 30px; border: 1px solid var(--biscuit); background: rgba(200, 162, 122, 0.12); color: var(--cream); }
+.promo-tag { color: var(--biscuit); text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; }
+.promo h3 { margin: 8px 0 6px; font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 400; }
+.promo p { color: var(--cream-soft); margin: 0; }
+@media (max-width: 700px) { .promo { flex-direction: column; align-items: flex-start; } }
+
+/* Poza de profil nouă (12 dec. 2026) — portret de studio pe orizontală */
+.photo-placeholder img.profile-new { transform: none; object-position: center 40%; }
+
+/* Butoane de limbă EN / DE / RO */
+.lang-switch { display: flex; gap: 4px; margin-left: 24px; }
+.lang-switch button {
+  background: none; border: 1px solid rgba(255,255,255,0.25); color: var(--cream);
+  font: 600 0.7rem/1 'Montserrat', sans-serif; letter-spacing: 1px;
+  padding: 6px 8px; border-radius: 4px; cursor: pointer; transition: all 0.2s;
+}
+.lang-switch button:hover { border-color: var(--biscuit); color: var(--biscuit); }
+.lang-switch button.active { background: var(--biscuit); border-color: var(--biscuit); color: var(--coffee-deep); }
+@media (max-width: 700px) {
+  .nav-wrap nav { order: 0; }
+  .lang-switch { margin-left: auto; margin-right: 12px; }
+}
+
+/* Cum lucrăm — 3 pași */
+.steps { margin: 70px auto 0; max-width: 980px; text-align: center; }
+.steps-title {
+  font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 2rem;
+  color: var(--cream); margin-bottom: 30px;
+}
+.steps-list { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 0; }
+.steps-list li { color: var(--cream-soft); }
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid var(--biscuit); color: var(--biscuit);
+  font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; margin-bottom: 14px;
+}
+.steps-list h4 {
+  font-family: 'Montserrat', sans-serif; font-size: 0.85rem; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--cream); margin-bottom: 8px;
+}
+.steps-list p { font-size: 0.92rem; line-height: 1.6; }
+@media (max-width: 700px) {
+  .steps { margin-top: 50px; }
+  .steps-list { grid-template-columns: 1fr; gap: 26px; }
+}
+
+/* Buton WhatsApp plutitor */
+.wa-float {
+  position: fixed; right: 18px; bottom: 18px; z-index: 1500;
+  width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #25d366; color: #fff;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  transition: transform 0.2s ease;
+}
+.wa-float:hover { transform: scale(1.08); }
+.steps + .services-cta { margin-top: 50px; }
+
+/* Mesaj când nu există recenzii afișate */
+.reviews-empty { text-align: center; font-style: italic; opacity: .8; margin-top: 10px; }
+.reviews-empty a { color: inherit; text-decoration: underline; }

@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // Text în limba aleasă (i18n.js); fără i18n rămâne engleza.
+  const tr = (k, n) => (window.I18N ? window.I18N.t(k, n) : k);
 
   // Filtru galerie
   const filters = document.querySelectorAll('.filter');
@@ -18,22 +20,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Afișează întâi o selecție scurtă din fiecare ședință.
   sessionGroups.forEach(group => {
-    const galleryPhotos = group.querySelectorAll('.gallery .photo');
-    if (galleryPhotos.length <= 3) return;
+    // Primele 3 poze din ședință se văd; restul apar la „Arată încă”.
+    const allPhotos = [...group.querySelectorAll('.photo')];
+    if (allPhotos.length <= 3) return;
+    allPhotos.slice(3).forEach(p => p.classList.add('is-extra'));
+    group.querySelectorAll('.gallery, .gallery-featured').forEach(box => {
+      if (box.querySelector('.photo') && !box.querySelector('.photo:not(.is-extra)')) box.classList.add('is-extra');
+    });
 
     group.classList.add('is-collapsed');
     const more = document.createElement('button');
     more.className = 'session-more';
     more.type = 'button';
-    more.textContent = `Show ${galleryPhotos.length - 3} more photos`;
+    const extra = allPhotos.length - 3;
+    const label = () => group.classList.contains('is-collapsed') ? tr('more', extra) : tr('less');
+    more.textContent = label();
+    document.addEventListener('langchange', () => { more.textContent = label(); });
     more.setAttribute('aria-expanded', 'false');
     group.appendChild(more);
 
     more.addEventListener('click', () => {
       const isCollapsed = group.classList.toggle('is-collapsed');
-      more.textContent = isCollapsed
-        ? `Show ${galleryPhotos.length - 3} more photos`
-        : 'Show less';
+      more.textContent = label();
       more.setAttribute('aria-expanded', String(!isCollapsed));
     });
   });
@@ -165,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }, { threshold: 0.15 });
 
-  document.querySelectorAll('.about-card, .about-text, .service-card, .review, .gear-item')
+  document.querySelectorAll('.about-card, .about-text, .service-card, .promo, .review, .gear-item')
     .forEach(el => {
       el.classList.add('reveal');
       observer.observe(el);
@@ -298,10 +306,14 @@ document.addEventListener('DOMContentLoaded', () => {
     return '★'.repeat(full) + '☆'.repeat(5 - full);
   }
 
+  // Recenzii ascunse de Viorel (rămân în Firebase, doar nu se afișează): Denis, Max.
+  const HIDDEN_REVIEWS = new Set(['VhUllC2TB8PmzPzKeTHdXpkzcFF2', 'rCb1FDTycXO5edrm0xrv6JuQWM72']);
+
   function loadReviews() {
     db.ref('recenzii').on('value', snapshot => {
       const list = [];
       snapshot.forEach(child => {
+        if (HIDDEN_REVIEWS.has(child.key)) return;
         list.push({ id: child.key, ...child.val() });
       });
       list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
@@ -312,14 +324,17 @@ document.addEventListener('DOMContentLoaded', () => {
       // Șterge recenziile dinamice anterioare
       reviewsList.querySelectorAll('.review-dynamic').forEach(el => el.remove());
 
+      const reviewsEmpty = document.getElementById('reviewsEmpty');
+      if (reviewsEmpty) reviewsEmpty.hidden = list.length > 0;
+      ratingSummary.hidden = list.length === 0;
+
       // Calculează media
       if (list.length > 0) {
-        ratingSummary.hidden = false;
         const avg = list.reduce((s, r) => s + r.stele, 0) / list.length;
         document.getElementById('ratingAvg').textContent = avg.toFixed(1);
         document.getElementById('ratingStarsDisplay').textContent = renderStars(avg);
         document.getElementById('ratingCount').textContent =
-          list.length + (list.length === 1 ? ' review' : ' reviews');
+          list.length + ' ' + (list.length === 1 ? tr('review1') : tr('reviewN'));
       }
 
       // Adaugă recenziile noi fără a interpreta conținut introdus de utilizatori ca HTML.
@@ -347,7 +362,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const stars = document.querySelectorAll('.star');
   const starInput = document.getElementById('starInput');
   const starMsg = document.getElementById('starMsg');
-  const msgs = ['', 'Poor 😕', 'Acceptable 🙂', 'Good 😊', 'Very good 😄', 'Excellent! 🌟'];
   let selectedStar = 0;
 
   stars.forEach(star => {
@@ -362,7 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
       selectedStar = +star.dataset.val;
       starInput.value = selectedStar;
       stars.forEach(s => s.classList.toggle('active', +s.dataset.val <= selectedStar));
-      starMsg.textContent = msgs[selectedStar];
+      starMsg.textContent = tr('stars')[selectedStar];
     });
   });
 
@@ -374,14 +388,14 @@ document.addEventListener('DOMContentLoaded', () => {
     reviewForm.addEventListener('submit', async e => {
       e.preventDefault();
       if (selectedStar === 0) {
-        starMsg.textContent = '⚠ Please select a rating!';
+        starMsg.textContent = tr('star.err');
         starMsg.style.color = '#c0392b';
         return;
       }
       const nume = document.getElementById('numePers').value.trim();
       const comentariu = document.getElementById('comentariu').value.trim();
       const user = auth.currentUser;
-      if (!user) { alert('Please sign in first.'); return; }
+      if (!user) { alert(tr('alert.signin')); return; }
       try {
         await db.ref('recenzii/' + user.uid).set({
           nume,
@@ -393,7 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
         formSuccess.classList.add('visible');
       } catch (err) {
         console.error(err);
-        alert('An error occurred. Please check your connection.');
+        alert(tr('alert.err'));
       }
     });
   }
