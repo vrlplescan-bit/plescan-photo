@@ -376,6 +376,9 @@ transform: scale(1.5);
 
 .services-cta p { max-width: 600px; }
 
+.services-extra { text-align: center; margin: -14px 0 30px; color: #ede0cc; font-size: 1rem; letter-spacing: .02em; }
+.services-extra strong { color: var(--biscuit); font-weight: 600; }
+
 /* ============ SESSION GROUP ============ */
 .session-group {
   margin-bottom: 70px;
